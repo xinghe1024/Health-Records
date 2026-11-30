@@ -13,8 +13,8 @@ function daysAgo(days, hour, minute = 0) {
   return dayjs().subtract(days, "day").hour(hour).minute(minute).second(0).format()
 }
 
-function hoursAgo(hour) {
-  return dayjs().subtract(hour, 'hour').format()
+function hoursAgo(hours) {
+  return dayjs().subtract(hours, 'hour').format()
 }
 
 const exerciseRecords = [

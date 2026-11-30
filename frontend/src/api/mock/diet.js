@@ -43,7 +43,7 @@ const dietRecords = [
 
 let nextId = dietRecords.length + 1
 
-export function mockListDietRecords(){
+export function mockListDietRecords() {
   const sortedRecords = [...dietRecords].sort(
     (a, b) => new Date(b.eaten_at) - new Date(a.eaten_at)
   )
@@ -68,7 +68,7 @@ export function mockGetDietSummary() {
   const todayRecords = dietRecords.filter(record => !dayjs(record.eaten_at).isBefore(dayStart))
   const mealCount = todayRecords.length
 
-  if(mealCount === 0) {
+  if (mealCount === 0) {
     return mockResponse({
       day_start: dayStart.format(),
       meal_count: 0,
