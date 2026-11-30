@@ -1,7 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import dayjs from 'dayjs'
 import { ElMessage, ElMessageBox } from 'element-plus'
+
+import { formatDateTime } from '@/utils/datetime'
 import { deleteGlucoseRecord } from '@/api/glucose'
 import {
     GLUCOSE_STATUS_DISPLAY,
@@ -25,11 +26,6 @@ const summaryItems = computed(() => [
     { label: '记录次数', value: summary.value?.count, unit: '次' },
 ])
 
-// 将 ISO 时间转换为用户所在时区的显示格式
-function formatMeasuredAt(measuredAt) {
-    return dayjs(measuredAt).format('YYYY-MM-DD HH:mm')
-}
-
 // 取得一条记录的状态显示配置
 function getStatusDisplay(record) {
     return GLUCOSE_STATUS_DISPLAY[getGlucoseStatus(record.value, record.period)]
@@ -39,7 +35,7 @@ function getStatusDisplay(record) {
 const tableRows = computed(() =>
     records.value.map(record => ({
         ...record,
-        measuredAtText: formatMeasuredAt(record.measured_at),
+        measuredAtText: formatDateTime(record.measured_at),
         periodLabel: getPeriodLabel(record.period),
         statusDisplay: getStatusDisplay(record),
     })),

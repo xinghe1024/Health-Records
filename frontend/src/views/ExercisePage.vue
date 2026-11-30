@@ -1,9 +1,8 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import dayjs from 'dayjs'
-
 import { ElMessage, ElMessageBox } from 'element-plus'
 
+import { formatDateTime } from '@/utils/datetime'
 import {
     getIntensityLabel,
     getExerciseDisplayName,
@@ -14,18 +13,13 @@ import ExerciseRecordDialog from '@/components/exercise/ExerciseRecordDialog.vue
 
 const records = ref([])
 const loading = ref(false)
-const dialogVisible = ref(false)
 const summary = ref(null)
-
-// 将 ISO 时间转换为用户所在时区的显示格式
-function formatPerformedAt(performedAt) {
-    return dayjs(performedAt).format('YYYY-MM-DD HH:mm')
-}
+const dialogVisible = ref(false)
 
 const tableRows = computed(() => {
     return records.value.map(record => ({
         ...record,
-        performedAtText: formatPerformedAt(record.performed_at),
+        performedAtText: formatDateTime(record.performed_at),
         typeLabel: getExerciseDisplayName(record),
         intensityLabel: getIntensityLabel(record.intensity),
         caloriesText: record.calories_burned ?? '—',
