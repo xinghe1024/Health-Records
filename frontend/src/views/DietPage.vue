@@ -1,13 +1,86 @@
 <script setup>
-import { ref } from 'vue'
-                         
-                         
+import { ref, onMounted, computed } from 'vue'
+import { ElMessage } from 'element-plus'
+
+import { formatDateTime } from '@/utils/datetime'
+import { getMealTypeLabel } from '@/constants/diet'
+import { listDietRecords, getDietSummary } from '@/api/diet'
+
+const records = ref([])
+const loading = ref(false)
+const summary = ref(null)
+
+const tableRows = computed(() => {
+    return records.value.map(record => ({
+        ...record,
+        eatenAtText: formatDateTime(record.eaten_at),
+        mealTypeLabel: getMealTypeLabel(record.meal_type),
+        caloriesText: record.calories ?? '—',
+        carbsText: record.carbs_g ?? '—',
+    }))
+})
+
+const summaryItems = computed(() => [
+    { label: '今日餐数', value: summary.value?.meal_count, unit: '餐' },
+    { label: '今日热量', value: summary.value?.total_calories, unit: 'kcal' },
+    { label: '今日碳水', value: summary.value?.total_carbs_g, unit: 'g' },
+    { label: '未填营养', value: summary.value?.missing_nutrition_count, unit: '条' },
+])
+
+async function loadDietData() {
+    loading.value = true
+    try {
+        const [recordList, summaryData] = await Promise.all([
+            listDietRecords(),
+            getDietSummary(),
+        ])
+        records.value = recordList
+        summary.value = summaryData
+    } catch (error) {
+        ElMessage.error('获取饮食记录失败，请稍后重试')
+        console.error('获取饮食记录失败', error)
+    } finally {
+        loading.value = false
+    }
+}
+
+onMounted(loadDietData)
+
 </script>
-           
+
 <template>
-    <h3>饮食管理</h3>  
+    <section class="page">
+        <div class="page-title">
+            <div>
+                <span class="eyebrow dark">DIET</span>
+                <h1>饮食记录</h1>
+                <p>记录并追踪每日饮食情况</p>
+            </div>
+        </div>
+        <div class="summary-strip">
+            <template v-for="(item, index) in summaryItems" :key="item.label">
+                <i v-if="index > 0"></i>
+                <div>
+                    <span>{{ item.label }}</span>
+                    <strong>{{ item.value ?? '—' }}</strong>
+                    <small>{{ item.unit }}</small>
+                </div>
+            </template>
+        </div>
+        <div class="panel table-panel">
+            <div class="panel-head">
+                <h3>饮食记录</h3>
+            </div>
+            <el-table :data="tableRows" v-loading="loading" empty-text="还没有饮食记录">
+                <el-table-column label="进食时间" prop="eatenAtText" width="170" />
+                <el-table-column label="餐别" prop="mealTypeLabel" width="120" />
+                <el-table-column label="食物" prop="foods" show-overflow-tooltip />
+                <el-table-column label="热量 (kcal)" prop="caloriesText" width="100" />
+                <el-table-column label="碳水 (g)" prop="carbsText" width="120" />
+                <el-table-column label="备注" prop="note" />
+            </el-table>
+        </div>
+    </section>
 </template>
 
-<style scoped>
-              
-</style>
+<style scoped></style>
