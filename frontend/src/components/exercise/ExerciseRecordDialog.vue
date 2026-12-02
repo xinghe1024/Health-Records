@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
+import { isFutureDate } from '@/utils/isFutureDate'
 import { createExerciseRecord } from '@/api/exercise'
 import {
     EXERCISE_TYPES,

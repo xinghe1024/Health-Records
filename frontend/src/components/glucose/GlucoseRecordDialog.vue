@@ -2,6 +2,7 @@
 import { reactive, ref } from 'vue'
 import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
+import { isFutureDate } from '@/utils/isFutureDate'
 import { createGlucoseRecord } from '@/api/glucose'
 import { MEASURE_PERIODS } from '@/constants/glucose'
 
@@ -35,11 +36,6 @@ const rules = {
 function handleOpen() {
     Object.assign(form, createEmptyForm())
     formRef.value?.clearValidate()
-}
-
-// 日期选择器中禁用今天之后的日期（只限制日期，不限制时间）
-function isFutureDate(date) {
-    return date > new Date()
 }
 
 async function handleSubmit() {
