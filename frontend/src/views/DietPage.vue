@@ -5,10 +5,12 @@ import { ElMessage } from 'element-plus'
 import { formatDateTime } from '@/utils/datetime'
 import { getMealTypeLabel } from '@/constants/diet'
 import { listDietRecords, getDietSummary } from '@/api/diet'
+import DietRecordDialog from '@/components/diet/DietRecordDialog.vue'
 
 const records = ref([])
 const loading = ref(false)
 const summary = ref(null)
+const dialogVisible = ref(false)
 
 const tableRows = computed(() => {
     return records.value.map(record => ({
@@ -56,6 +58,7 @@ onMounted(loadDietData)
                 <h1>饮食记录</h1>
                 <p>记录并追踪每日饮食情况</p>
             </div>
+            <el-button type="primary" size="large" icon="Plus" @click="dialogVisible = true">新增记录</el-button>
         </div>
         <div class="summary-strip">
             <template v-for="(item, index) in summaryItems" :key="item.label">
@@ -80,6 +83,7 @@ onMounted(loadDietData)
                 <el-table-column label="备注" prop="note" />
             </el-table>
         </div>
+        <DietRecordDialog v-model="dialogVisible" @created="loadDietData" />
     </section>
 </template>
 
