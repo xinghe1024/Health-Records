@@ -47,11 +47,6 @@ function handleOpen() {
     formRef.value?.clearValidate()
 }
 
-// 日期选择器中禁用今天之后的日期（只限制日期，不限制时间）
-function isFutureDate(date) {
-    return date > new Date()
-}
-
 // 组装要送出的数据：只有「其他」类型才保留自定义名称
 function buildPayload() {
     return {
