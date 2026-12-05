@@ -1,10 +1,11 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
+import { truncateText } from '@/utils/text'
 import { formatDateTime } from '@/utils/datetime'
 import { getMealTypeLabel } from '@/constants/diet'
-import { listDietRecords, getDietSummary } from '@/api/diet'
+import { listDietRecords, getDietSummary, deleteDietRecord } from '@/api/diet'
 import DietRecordDialog from '@/components/diet/DietRecordDialog.vue'
 
 const records = ref([])
@@ -46,6 +47,31 @@ async function loadDietData() {
     }
 }
 
+async function handleDelete(row) {
+    const confirmed = await ElMessageBox.confirm(
+        `确定删除 ${row.eatenAtText} 的「${row.mealTypeLabel}」记录（${truncateText(row.foods, 15)}）吗？删除后无法恢复。`,
+        '删除确认',
+        { type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消' },
+    )
+        .then(() => true)
+        .catch(() => false)
+    if (!confirmed) return
+
+    try {
+        await deleteDietRecord(row.id)
+        ElMessage.success('已删除饮食记录')
+        await loadDietData()
+    } catch (error) {
+        if (error.response?.status === 404) {
+            ElMessage.warning('饮食记录不存在，可能已被删除')
+            await loadDietData()
+        } else {
+            console.error(error)
+            ElMessage.error('删除饮食记录失败，请稍后再试')
+        }
+    }
+}
+
 onMounted(loadDietData)
 
 </script>
@@ -81,6 +107,11 @@ onMounted(loadDietData)
                 <el-table-column label="热量 (kcal)" prop="caloriesText" width="100" />
                 <el-table-column label="碳水 (g)" prop="carbsText" width="120" />
                 <el-table-column label="备注" prop="note" />
+                <el-table-column label="操作" width="80" fixed="right">
+                    <template #default="{ row }">
+                        <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
+                    </template>
+                </el-table-column>
             </el-table>
         </div>
         <DietRecordDialog v-model="dialogVisible" @created="loadDietData" />
